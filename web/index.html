@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课件 → 复习指南</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3f0e7'/%3E%3Cpath d='M9 9h14v2.6H9zM9 14.7h14v2.6H9zM9 20.4h8.5V23H9z' fill='%232f4f7a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261210x">
+</head>
+<body data-tier="1">
+<div id="progress"></div>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18a1 1 0 0 1 1 1v13.5"/>
+        <path d="M4 5.5v13A1.5 1.5 0 0 0 5.5 20H19"/>
+        <path d="M8 9h7M8 13h5"/>
+      </svg>
+      <span class="brand-name">课件 · 复习指南</span>
+    </div>
+    <div class="bar-actions">
+      <nav class="tabs" id="tabs">
+        <button class="tab on" data-view="upload">首页</button>
+        <button class="tab" data-view="result" id="resultTab" hidden>结果</button>
+        <button class="tab" data-view="history">历史</button>
+        <button class="tab" data-view="about">关于</button>
+      </nav>
+      <button class="ghost" id="paperBtn" hidden>加一份真题</button>
+      <button class="ghost" id="resetBtn" hidden>换个课件</button>
+      <input type="file" id="paperFile" accept=".pdf,.pptx,.txt" hidden>
+    </div>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- 上传 -->
+  <section class="view" id="viewUpload">
+    <div class="hero">
+      <h1>把一学期的课件，变成能复习的笔记</h1>
+      <p>传上来，它挑出被强调的内容，标好页码，按三档难度排成一份能直接看的指南。</p>
+    </div>
+
+    <label class="drop" id="drop">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/>
+        <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+      </svg>
+      <p class="drop-title">把课件拖到这里</p>
+      <p class="drop-sub">点击选择文件 · 支持 .ppt / .pptx / .pdf · 可以一次拖好几份</p>
+        <p class="drop-warn">公式特别多的课件（高数、线代）文字层会被切碎，要点可能只有半句——那类课件在本地版里直接看原页更准</p>
+      <input id="file" type="file" accept=".ppt,.pptx,.pdf" multiple hidden>
+    </label>
+
+    
+
+    <ol class="steps">
+      <li><span>1</span>把课件拖进去</li>
+      <li><span>2</span>等几秒</li>
+      <li><span>3</span>切「简单 / 普通 / 详细」</li>
+    </ol>
+  </section>
+
+  <!-- 载入 -->
+  <section class="view" id="viewLoading" hidden>
+    <div class="loading">
+      <div class="spinner"></div>
+      <p class="loading-name" id="loadingName"></p>
+      <p class="loading-hint" id="loadingHint">正在整理，可能需要一点时间</p>
+    </div>
+    <div class="skel-wrap">
+      <div class="skel"><i style="width:38%"></i><i style="width:72%"></i><i style="width:86%"></i><i style="width:64%"></i></div>
+      <div class="skel"><i style="width:26%"></i><i style="width:80%"></i><i style="width:58%"></i></div>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="view" id="viewResult" hidden>
+    <div class="result-head">
+      <div class="course-block">
+        <h1 id="course"></h1>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="terms" id="terms" hidden></div>
+      <div class="result-tools">
+        <div class="seg" id="seg">
+          <button data-tier="0">简单</button>
+          <button data-tier="1" class="on">普通</button>
+          <button data-tier="2">详细</button>
+        </div>
+        <div class="result-actions">
+          <button class="ghost exportbtn" id="exportBtn" title="导出成 Markdown">导出 .md</button>
+          <button class="ghost exportbtn" id="aiBtn" title="复制成提示词，粘给任何大模型">复制给 AI</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="legend">
+      <b>简单</b>只留要点<em>·</em><b>普通</b>看依据<em>·</em><b>详细</b>展开原页<em>·</em><b>点页码</b>翻开原图
+    </p>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="在结果里搜一句话，比如「换元」" autocomplete="off">
+      <span class="qcount" id="qcount"></span>
+    </div>
+    <p class="note" id="note" hidden></p>
+
+    <div class="tocbar" id="tocbar" hidden><div class="toc-in" id="tocIn"></div></div>
+    <div id="sections"></div>
+  </section>
+
+  <!-- 历史 -->
+  <section class="view" id="viewHistory" hidden>
+    <div class="page-head">
+      <h1>最近处理的</h1>
+      <p class="page-sub">只存在这台电脑的浏览器里，不上传、不同步。</p>
+    </div>
+    <div id="historyList" class="hist-list"></div>
+  </section>
+
+  <!-- 关于 -->
+  <section class="view" id="viewAbout" hidden>
+    <div class="page-head">
+      <h1>它怎么工作</h1>
+      <p class="page-sub">三道工序，每一步都能单独验证。</p>
+    </div>
+
+    <div class="steps3">
+      <div class="s3">
+        <span class="s3n">01</span>
+        <h3>拆页</h3>
+        <p>课件拆成一张张页面：文字版读文字层，图片页走本机 OCR，PDF 逐页渲染。</p>
+      </div>
+      <div class="s3">
+        <span class="s3n">02</span>
+        <h3>打分</h3>
+        <p>按定义句、术语、标红、字号、小结页五项打分。整份都加粗的课件，"加粗"会被自动作废。</p>
+      </div>
+      <div class="s3">
+        <span class="s3n">03</span>
+        <h3>成稿</h3>
+        <p>按章节归拢，每条带上页码。点页码就翻开原页——转不成文字的公式，直接看原图。</p>
+      </div>
+    </div>
+
+    <h2 class="about-h">四条规矩</h2>
+    <ul class="rules">
+      <li><b>每条都必须能翻回原页。</b>翻不回去的不写。</li>
+      <li><b>抓不到就留白。</b>宁可这一节空着，也不编一句"本章重点是……"。</li>
+      <li><b>叫"要点候选"，不叫"重点"。</b>课件里没有"考什么"这个信息，工具不该假装知道。</li>
+      <li><b>不联网。</b>没有 API key，不传课件，断网也能跑。</li>
+    </ul>
+
+    <h2 class="about-h">它现在什么水平</h2>
+    <div class="facts-grid">
+      <div><b>73</b><span>份真实课件跑过</span></div>
+      <div><b>13%</b><span>整节空白的情况</span></div>
+      <div><b>63%</b><span>覆盖了老师小结页上的概念</span></div>
+      <div><b>0</b><span>个 API key</span></div>
+    </div>
+
+    <p class="about-note">
+      最后一条要诚实说：这份工具<b>判断不了考试考什么</b>。它能做的是把你自己的课件读成一份能翻回原页的材料，
+      再让你用真题给它加权——考过的排前面，这才是"重点"唯一客观的来源。
+    </p>
+  </section>
+
+  <!-- 错误 -->
+  <section class="view" id="viewError" hidden>
+    <div class="err">
+      <h2>这份课件没读出来</h2>
+      <p class="err-msg" id="errMsg"></p>
+      <ul class="err-hints">
+        <li>本地服务要一直开着（那个黑窗口别关）</li>
+        <li>第一次读 PDF 会慢一些，要等 20 秒左右</li>
+        <li>这份可能是整页图片，OCR 也没认出来，换原版课件试试</li>
+      </ul>
+      <button class="btn" id="retryBtn">换一份试试</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="课件原页" tabindex="-1" hidden>
+  <button class="nav prev" id="prevBtn" aria-label="上一页">‹</button>
+  <img id="modalImg" alt="课件原页">
+  <button class="nav next" id="nextBtn" aria-label="下一页">›</button>
+  <div class="mbarb">
+    <span id="modalPage"></span>
+    <span class="hint">← → 翻页 · Esc 关闭</span>
+  </div>
+</div>
+<script src="rules.js?v=20261210x"></script>
+<script src="webanalyze.js?v=20261210x"></script>
+<script src="app.js?v=20261210x"></script>
+</body>
+</html>
